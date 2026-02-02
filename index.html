@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jadwal Kuliah Towi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: #F8FAFC;
+        }
+        
+        /* Hide Scrollbar but allow scroll */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Smooth transitions */
+        .smooth-transition {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center min-h-screen text-slate-800">
+
+    <!-- Mobile-first Container -->
+    <div class="w-full max-w-[420px] h-[850px] max-h-screen bg-white md:rounded-[40px] shadow-2xl overflow-hidden flex flex-col relative border border-slate-100">
+        
+        <!-- Top Bar / Header -->
+        <div class="px-6 pt-8 pb-4 bg-white z-20 sticky top-0">
+            <div class="flex justify-between items-end mb-6">
+                <div>
+                    <p class="text-sm font-medium text-slate-400 mb-1 tracking-wide uppercase">Class Schedule</p>
+                    <h1 id="mainTitle" class="text-2xl font-bold text-slate-900 leading-tight">Jadwal Kuliah</h1>
+                    <p id="currentDateDisplay" class="text-sm text-slate-500 font-medium mt-1">Memuat tanggal...</p>
+                </div>
+                <div class="bg-slate-100 p-2 rounded-full">
+                    <i data-lucide="calendar" class="w-5 h-5 text-slate-700"></i>
+                </div>
+            </div>
+
+            <!-- Date Selector (Horizontal Scroll) -->
+            <div class="flex gap-3 overflow-x-auto no-scrollbar pb-2">
+                <button onclick="setDay(1)" class="day-btn min-w-[50px] flex flex-col items-center gap-1 p-2 rounded-2xl border border-slate-100 transition-all hover:bg-slate-50">
+                    <span class="text-[10px] font-bold uppercase text-slate-400">Sen</span>
+                    <span class="text-sm font-bold text-slate-700">1</span>
+                </button>
+                <button onclick="setDay(2)" class="day-btn min-w-[50px] flex flex-col items-center gap-1 p-2 rounded-2xl border border-slate-100 transition-all hover:bg-slate-50">
+                    <span class="text-[10px] font-bold uppercase text-slate-400">Sel</span>
+                    <span class="text-sm font-bold text-slate-700">2</span>
+                </button>
+                <button onclick="setDay(3)" class="day-btn min-w-[50px] flex flex-col items-center gap-1 p-2 rounded-2xl border border-slate-100 transition-all hover:bg-slate-50">
+                    <span class="text-[10px] font-bold uppercase text-slate-400">Rab</span>
+                    <span class="text-sm font-bold text-slate-700">3</span>
+                </button>
+                <button onclick="setDay(4)" class="day-btn min-w-[50px] flex flex-col items-center gap-1 p-2 rounded-2xl border border-slate-100 transition-all hover:bg-slate-50">
+                    <span class="text-[10px] font-bold uppercase text-slate-400">Kam</span>
+                    <span class="text-sm font-bold text-slate-700">4</span>
+                </button>
+                <button onclick="setDay(5)" class="day-btn min-w-[50px] flex flex-col items-center gap-1 p-2 rounded-2xl border border-slate-100 transition-all hover:bg-slate-50">
+                    <span class="text-[10px] font-bold uppercase text-slate-400">Jum</span>
+                    <span class="text-sm font-bold text-slate-700">5</span>
+                </button>
+                <button onclick="setDay(6)" class="day-btn min-w-[50px] flex flex-col items-center gap-1 p-2 rounded-2xl border border-slate-100 transition-all hover:bg-slate-50">
+                    <span class="text-[10px] font-bold uppercase text-slate-400">Sab</span>
+                    <span class="text-sm font-bold text-slate-700">6</span>
+                </button>
+                <button onclick="setDay(0)" class="day-btn min-w-[50px] flex flex-col items-center gap-1 p-2 rounded-2xl border border-slate-100 transition-all hover:bg-slate-50">
+                    <span class="text-[10px] font-bold uppercase text-slate-400">Min</span>
+                    <span class="text-sm font-bold text-slate-700">7</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Content Area -->
+        <div class="flex-1 overflow-y-auto px-6 pb-8 relative">
+            
+            <!-- Timeline Line -->
+            <div class="absolute left-[38px] top-0 bottom-0 w-[2px] bg-slate-100 -z-10"></div>
+
+            <div id="scheduleList" class="space-y-6 pt-2">
+                <!-- Javascript will inject content here -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="hidden flex-col items-center justify-center text-center mt-20 opacity-100">
+                <div class="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center mb-4">
+                    <i data-lucide="coffee" class="w-8 h-8 text-slate-300"></i>
+                </div>
+                <h3 class="text-lg font-bold text-slate-800">Tidak Ada Kelas</h3>
+                <p class="text-sm text-slate-400 mt-1">Nikmati hari liburmu!</p>
+            </div>
+        </div>
+
+        <!-- Bottom Gradient Fade -->
+        <div class="absolute bottom-0 left-0 right-0 h-12 bg-gradient-to-t from-white to-transparent pointer-events-none"></div>
+
+    </div>
+
+    <script>
+        // Data Jadwal Lengkap
+        const scheduleData = {
+            1: [ // Senin
+                { 
+                    code: 'ICT 063', 
+                    name: 'Pemrograman Komputer 1', 
+                    enName: 'Programming 1', 
+                    start: '08:00',
+                    end: '09:40',
+                    lecturer: 'Devi Fajar Wati', 
+                    room: 'Room 205',
+                    tagColor: 'bg-blue-100 text-blue-700'
+                },
+                { 
+                    code: 'ICT 063', 
+                    name: 'Pemrograman Komputer 1', 
+                    enName: 'Lab Session', 
+                    start: '10:00',
+                    end: '11:40',
+                    lecturer: 'Devi Fajar Wati', 
+                    room: 'Lab IOS',
+                    tagColor: 'bg-indigo-100 text-indigo-700'
+                }
+            ],
+            2: [ // Selasa
+                { 
+                    code: 'ICT 006', 
+                    name: 'Analisis & Perancangan Sistem 1', 
+                    enName: 'System Analysis', 
+                    start: '08:00',
+                    end: '09:40',
+                    lecturer: 'LILA SETIYANI', 
+                    room: 'Room C1-11',
+                    tagColor: 'bg-purple-100 text-purple-700'
+                }
+            ],
+            3: [ // Rabu
+                { 
+                    code: 'ICT 004', 
+                    name: 'Perancangan UI/UX 1', 
+                    enName: 'UI/UX Design', 
+                    start: '09:00',
+                    end: '10:40',
+                    lecturer: 'Devi Fajar Wati', 
+                    room: 'Room 201',
+                    tagColor: 'bg-pink-100 text-pink-700'
+                },
+                { 
+                    code: 'ICT 004', 
+                    name: 'Perancangan UI/UX 1', 
+                    enName: 'Lab Session', 
+                    start: '10:40',
+                    end: '12:20',
+                    lecturer: 'Devi Fajar Wati', 
+                    room: 'Lab Computer 2',
+                    tagColor: 'bg-rose-100 text-rose-700'
+                },
+                { 
+                    code: 'GEN 023', 
+                    name: 'Global Workplace English II', 
+                    enName: 'English Class', 
+                    start: '15:00',
+                    end: '16:15',
+                    lecturer: 'Dwi Nita Febriyanti', 
+                    room: 'Room 202',
+                    tagColor: 'bg-teal-100 text-teal-700'
+                }
+            ],
+            4: [ // Kamis
+                { 
+                    code: 'ICT 009', 
+                    name: 'Sistem Basis Data 1', 
+                    enName: 'Database Systems', 
+                    start: '09:00',
+                    end: '12:20',
+                    lecturer: 'Wafiqah Azhar', 
+                    room: 'Lab Computer 3',
+                    tagColor: 'bg-orange-100 text-orange-700'
+                },
+                { 
+                    code: 'GEN 003', 
+                    name: 'Kewarganegaraan', 
+                    enName: 'Citizenship', 
+                    start: '13:00',
+                    end: '14:40',
+                    lecturer: 'Gracendy Aluz', 
+                    room: 'Room 304',
+                    tagColor: 'bg-red-100 text-red-700'
+                },
+                { 
+                    code: 'GEN 023', 
+                    name: 'Global Workplace English II', 
+                    enName: 'English Class', 
+                    start: '17:00',
+                    end: '18:15',
+                    lecturer: 'Dwi Nita Febriyanti', 
+                    room: 'Room 304',
+                    tagColor: 'bg-teal-100 text-teal-700'
+                }
+            ],
+            5: [], 
+            6: [ // Sabtu
+                { 
+                    code: 'ICT 007', 
+                    name: 'Desain Grafis Multimedia', 
+                    enName: 'Graphic Design', 
+                    start: '08:00',
+                    end: '09:40',
+                    lecturer: 'AYU NUR INDAHSARI', 
+                    room: 'Room 201',
+                    tagColor: 'bg-cyan-100 text-cyan-700'
+                },
+                { 
+                    code: 'ICT 007', 
+                    name: 'Desain Grafis Multimedia', 
+                    enName: 'Lab Session', 
+                    start: '10:00',
+                    end: '11:40',
+                    lecturer: 'AYU NUR INDAHSARI', 
+                    room: 'Lab Computer 2',
+                    tagColor: 'bg-sky-100 text-sky-700'
+                }
+            ],
+            0: [] 
+        };
+
+        const dayNames = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+        const monthNames = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agt", "Sep", "Okt", "Nov", "Des"];
+
+        let currentViewDay = new Date().getDay();
+
+        function renderSchedule(dayIndex) {
+            const listContainer = document.getElementById('scheduleList');
+            const emptyState = document.getElementById('emptyState');
+            const dateDisplay = document.getElementById('currentDateDisplay');
+            const mainTitle = document.getElementById('mainTitle');
+            
+            // --- Update UI Tombol ---
+            document.querySelectorAll('.day-btn').forEach((btn, idx) => {
+                // Reset styles
+                btn.className = 'day-btn min-w-[50px] flex flex-col items-center gap-1 p-2 rounded-2xl border border-slate-100 transition-all hover:bg-slate-50 bg-white cursor-pointer';
+                const spanDay = btn.querySelector('span:first-child');
+                const spanNum = btn.querySelector('span:last-child');
+                spanDay.className = 'text-[10px] font-bold uppercase text-slate-400';
+                spanNum.className = 'text-sm font-bold text-slate-700';
+            });
+            
+            // Active State
+            const buttons = document.querySelectorAll('.day-btn');
+            let btnToActive = dayIndex === 0 ? buttons[6] : buttons[dayIndex - 1];
+            
+            if(btnToActive) {
+                btnToActive.className = 'day-btn min-w-[50px] flex flex-col items-center gap-1 p-2 rounded-2xl border border-transparent bg-slate-900 shadow-lg shadow-slate-200 transform scale-105 cursor-default';
+                const spanDay = btnToActive.querySelector('span:first-child');
+                const spanNum = btnToActive.querySelector('span:last-child');
+                spanDay.className = 'text-[10px] font-bold uppercase text-slate-400';
+                spanNum.className = 'text-sm font-bold text-white';
+            }
+
+            // --- Logic Tanggal ---
+            const today = new Date();
+            const todayIndex = today.getDay();
+            
+            if (dayIndex === todayIndex) {
+                const dateNum = today.getDate();
+                const monthName = monthNames[today.getMonth()];
+                const year = today.getFullYear();
+                mainTitle.textContent = "Hari Ini";
+                dateDisplay.textContent = `${dayNames[todayIndex]}, ${dateNum} ${monthName} ${year}`;
+            } else {
+                mainTitle.textContent = dayNames[dayIndex];
+                dateDisplay.textContent = "Pratinjau Jadwal";
+            }
+
+            // --- Render Cards ---
+            listContainer.innerHTML = '';
+            const classes = scheduleData[dayIndex] || [];
+
+            if (classes.length === 0) {
+                emptyState.classList.remove('hidden');
+                emptyState.classList.add('flex');
+            } else {
+                emptyState.classList.add('hidden');
+                emptyState.classList.remove('flex');
+
+                classes.forEach((item, index) => {
+                    const card = document.createElement('div');
+                    // Style: Timeline layout
+                    card.className = `flex gap-4 relative smooth-transition group`;
+                    
+                    // Create animation delay
+                    card.style.animation = `fadeIn 0.5s ease-out ${index * 0.1}s forwards`;
+                    card.style.opacity = '0'; // Start hidden for animation
+
+                    card.innerHTML = `
+                        <!-- Time Column -->
+                        <div class="flex flex-col items-center min-w-[60px] pt-1">
+                            <span class="text-sm font-bold text-slate-900">${item.start}</span>
+                            <span class="text-xs text-slate-400 mb-2">${item.end}</span>
+                            <!-- Timeline Dot -->
+                            <div class="w-3 h-3 rounded-full border-2 border-white bg-slate-900 shadow-sm z-10"></div>
+                        </div>
+
+                        <!-- Card Content -->
+                        <div class="flex-1 bg-white p-4 rounded-2xl border border-slate-100 shadow-sm group-hover:shadow-md group-hover:border-slate-200 transition-all">
+                            <div class="flex justify-between items-start mb-2">
+                                <span class="px-2 py-1 rounded-md text-[10px] font-bold tracking-wide uppercase ${item.tagColor}">
+                                    ${item.code}
+                                </span>
+                                <div class="flex items-center gap-1 text-slate-400">
+                                    <i data-lucide="map-pin" class="w-3 h-3"></i>
+                                    <span class="text-xs font-medium">${item.room}</span>
+                                </div>
+                            </div>
+                            
+                            <h3 class="font-bold text-slate-800 text-base leading-snug mb-1">${item.name}</h3>
+                            <p class="text-xs text-slate-500 font-medium mb-3">${item.enName}</p>
+                            
+                            <div class="flex items-center gap-2 pt-3 border-t border-slate-50">
+                                <div class="w-6 h-6 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
+                                    <i data-lucide="user" class="w-3 h-3"></i>
+                                </div>
+                                <span class="text-xs text-slate-600 font-medium truncate">${item.lecturer}</span>
+                            </div>
+                        </div>
+                    `;
+                    listContainer.appendChild(card);
+                });
+            }
+            
+            // Add keyframes for animation
+            const styleSheet = document.createElement("style");
+            styleSheet.innerText = `
+                @keyframes fadeIn {
+                    from { opacity: 0; transform: translateY(10px); }
+                    to { opacity: 1; transform: translateY(0); }
+                }
+            `;
+            document.head.appendChild(styleSheet);
+            
+            lucide.createIcons();
+        }
+
+        window.setDay = (day) => {
+            currentViewDay = day;
+            renderSchedule(day);
+        }
+
+        renderSchedule(currentViewDay);
+        lucide.createIcons();
+    </script>
+</body>
+</html>
